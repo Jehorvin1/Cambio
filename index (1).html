@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cambio</title>
+<meta name="description" content="Convertí entre dólares, colones y córdobas con el tipo de cambio actualizado.">
+<meta name="theme-color" content="#0a2463">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--blue:#0a2463;--bg:#eef0f4;--card:#fff;--ink:#0f1419;--mute:#5b6573;--acc:#1d5bd8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0e13;--card:#161b23;--ink:#eef2f7;--mute:#9aa6b6;--acc:#7aa5ff;color-scheme:dark}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:480px;margin:0 auto;padding:0 16px}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:#fff;padding:20px 0 48px}
+.top{display:flex;align-items:center;gap:12px}
+h1{margin:0;font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.01em}
+.sub{margin:4px 0 0;font-size:15px;opacity:.8}
+#upd{margin-left:auto;width:48px;height:48px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}
+#upd:focus-visible{outline:3px solid #ffd400;outline-offset:2px}
+#upd svg{width:22px;height:22px}
+#upd.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.st{display:inline-flex;align-items:center;gap:8px;margin:16px 0 0;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.13);font-size:14px;line-height:1.3}
+.dot{width:9px;height:9px;border-radius:50%;background:#cfd8ff;flex:none}
+.live .dot{background:#3ddc84;animation:pulse 2s ease-in-out infinite}
+.day .dot{background:#ffd400}
+.off .dot{background:#ffa24a}
+.err .dot{background:#ff6b6b}
+.wait .dot{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div><h1>Cambio</h1><p class="sub">Dólar · Colón · Córdoba</p></div>
+   <button id="upd" type="button" aria-label="Actualizar la tasa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+  </div>
+  <p id="st" class="st wait" role="status" aria-live="polite"><i class="dot"></i><span id="stt">Buscando la tasa…</span></p>
+ </div>
+</header>
+
+<style>
+main.wrap{margin-top:-30px;padding-bottom:28px}
+.cards{display:grid;gap:12px}
+.card{background:var(--card);border-radius:18px;padding:12px 16px 6px;border:2px solid transparent;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 18px rgba(10,36,99,.08);cursor:text;transition:border-color .15s}
+.card:focus-within{border-color:var(--acc)}
+.hd{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mute);cursor:text}
+.hd b{color:var(--ink);font-weight:650}
+.hd .code{margin-left:auto;font-size:13px}
+.flag{width:30px;height:20px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.us{background:linear-gradient(#3c3b6e,#3c3b6e) 0 0/42% 54% no-repeat,repeating-linear-gradient(#b22234 0 7.69%,#fff 7.69% 15.38%)}
+.cr{background:linear-gradient(#002b7f 0 16.7%,#fff 16.7% 33.3%,#ce1126 33.3% 66.7%,#fff 66.7% 83.3%,#002b7f 83.3%)}
+.ni{background:radial-gradient(circle,#c8a200 0 2.2px,transparent 2.8px),linear-gradient(#0067c6 0 33.3%,#fff 33.3% 66.7%,#0067c6 66.7%)}
+.in{display:flex;align-items:baseline;gap:8px}
+.sym{font-size:24px;font-weight:600;color:var(--mute)}
+.card input{flex:1;width:100%;border:0;outline:0;background:transparent;color:var(--ink);font-family:inherit;font-size:34px;font-weight:700;padding:2px 0 4px;font-variant-numeric:tabular-nums}
+.card input::placeholder{color:var(--mute);opacity:.45}
+.clr{display:block;margin:4px 0 0 auto;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:none;color:var(--acc);font-weight:600;font-size:15px}
+.clr:focus-visible{outline:2px solid var(--acc)}
+</style>
+<main class="wrap">
+ <section class="cards">
+  <div class="card">
+   <label class="hd" for="USD"><i class="flag us"></i><b>Dólares</b><span class="code">USD</span></label>
+   <div class="in"><span class="sym">$</span><input id="USD" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="18" placeholder="0"></div>
+  </div>
+  <div class="card">
+   <label class="hd" for="CRC"><i class="flag cr"></i><b>Colones</b><span class="code">CRC</span></label>
+   <div class="in"><span class="sym">₡</span><input id="CRC" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="18" placeholder="0"></div>
+  </div>
+  <div class="card">
+   <label class="hd" for="NIO"><i class="flag ni"></i><b>Córdobas</b><span class="code">NIO</span></label>
+   <div class="in"><span class="sym">C$</span><input id="NIO" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="18" placeholder="0"></div>
+  </div>
+ </section>
+ <button id="clr" class="clr" type="button">Borrar</button>
+
+<style>
+.rates{margin-top:6px;background:var(--card);border-radius:18px;padding:14px 16px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.rates h2{grid-column:1/-1;margin:0;font-size:15px;font-weight:650;color:var(--mute)}
+.rates div{display:flex;flex-direction:column}
+.rates small{font-size:13px;color:var(--mute)}
+.rates b{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+footer{margin-top:16px;font-size:13px;color:var(--mute)}
+footer p{margin:0 0 6px}
+footer a{color:var(--acc)}
+</style>
+ <section class="rates" aria-label="Tipo de cambio">
+  <h2>Tipo de cambio</h2>
+  <div><small>1 dólar</small><b id="r1">₡ —</b></div>
+  <div><small>1 dólar</small><b id="r2">C$ —</b></div>
+  <div><small>1 córdoba</small><b id="r3">₡ —</b></div>
+  <div><small>1,000 colones</small><b id="r4">C$ —</b></div>
+ </section>
+ <footer>
+  <p id="fnt"></p>
+  <p>Es la tasa de mercado. En bancos y casas de cambio la compra y la venta varían un poco.</p>
+ </footer>
+</main>
+
+<script>
+{
+const C = ['USD', 'CRC', 'NIO'];
+const $ = id => document.getElementById(id);
+const inp = {};
+for (const c of C) inp[c] = $(c);
+
+const K_RATE = 'cambio.tasa.v1', K_AMT = 'cambio.monto.v1';
+const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const save = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+// Fuentes, en orden: la primera que responda bien es la que se usa.
+const SRC = [
+  { n: 'Coinbase', live: true, u: 'https://api.coinbase.com/v2/exchange-rates?currency=USD',
+    p: j => ({ CRC: +j.data.rates.CRC, NIO: +j.data.rates.NIO }) },
+  { n: 'ExchangeRate-API', u: 'https://open.er-api.com/v6/latest/USD',
+    p: j => { if (j.result !== 'success') throw Error('er'); return { CRC: +j.rates.CRC, NIO: +j.rates.NIO, pub: j.time_last_update_unix * 1000 }; } },
+  { n: 'Currency API', u: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json',
+    p: j => ({ CRC: +j.usd.crc, NIO: +j.usd.nio, day: String(j.date || '') }) },
+  { n: 'Currency API', u: 'https://latest.currency-api.pages.dev/v1/currencies/usd.min.json',
+    p: j => ({ CRC: +j.usd.crc, NIO: +j.usd.nio, day: String(j.date || '') }) }
+];
+const sane = r => r && r.CRC > 200 && r.CRC < 2000 && r.NIO > 10 && r.NIO < 200;
+
+let R = load(K_RATE);
+if (!(sane(R) && SRC[R.s] && R.at > 0)) R = null;
+let live = false, busy = false, last = null, lastTry = 0;
+
+// ---- números ----
+function parse(s) {
+  s = String(s).replace(/[^\d.,]/g, '');
+  if (!/\d/.test(s)) return NaN;
+  const nc = s.split(',').length - 1, nd = s.split('.').length - 1;
+  let k = -1;
+  if (nc && nd) k = Math.max(s.lastIndexOf(','), s.lastIndexOf('.'));
+  else if (nc + nd === 1) {
+    k = nc ? s.indexOf(',') : s.indexOf('.');
+    const whole = s.slice(0, k).replace(/^0+/, '');
+    // "5.000" o "5,000" con entero se toma como miles; "12,5" o "1.25" como decimales
+    if (s.length - k - 1 === 3 && whole) k = -1;
+  }
+  const a = (k < 0 ? s : s.slice(0, k)).replace(/[.,]/g, '');
+  const b = k < 0 ? '' : s.slice(k + 1).replace(/[.,]/g, '');
+  return parseFloat((a || '0') + '.' + (b || '0'));
+}
+const num = (v, d) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmt = (v, c) => num(v, c === 'CRC' && v >= 100 ? 0 : 2);
+const rate = c => c === 'USD' ? 1 : R[c];
+
+// Achica la letra cuando el número es largo, para que se vea completo
+const fit = el => { const n = el.value.length; el.style.fontSize = n > 13 ? '23px' : n > 10 ? '28px' : ''; };
+
+function calc() {
+  if (last) {
+    const v = parse(inp[last].value);
+    for (const c of C) if (c !== last) inp[c].value = (R && isFinite(v)) ? fmt(v / rate(last) * rate(c), c) : '';
+  }
+  for (const c of C) fit(inp[c]);
+}
+
+// ---- fechas ----
+const tf = new Intl.DateTimeFormat('es-NI', { hour: 'numeric', minute: '2-digit' });
+const df = new Intl.DateTimeFormat('es-NI', { day: 'numeric', month: 'short' });
+const when = ms => { const d = new Date(ms); return (d.toDateString() === new Date().toDateString() ? 'hoy ' : df.format(d) + ', ') + tf.format(d); };
+const dayTxt = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); return m ? df.format(new Date(+m[1], m[2] - 1, +m[3])) : ''; };
+
+// ---- pantalla ----
+function show() {
+  let cls, txt;
+  if (!R) { cls = busy ? 'wait' : 'err'; txt = busy ? 'Buscando la tasa…' : 'Sin internet. Conectate para traer la tasa.'; }
+  else if (live) { const lv = SRC[R.s].live; cls = lv ? 'live' : 'day'; txt = (lv ? 'En vivo · actualizado ' : 'Tasa del día · revisada ') + tf.format(new Date(R.at)); }
+  else if (busy) { cls = 'wait'; txt = 'Tasa guardada de ' + when(R.at) + ' · actualizando…'; }
+  else { cls = 'off'; txt = 'Sin conexión · usando la tasa de ' + when(R.at); }
+  $('st').className = 'st ' + cls;
+  $('stt').textContent = txt;
+  $('upd').classList.toggle('spin', busy);
+
+  $('r1').textContent = R ? '₡' + num(R.CRC, 2) : '₡ —';
+  $('r2').textContent = R ? 'C$' + num(R.NIO, 2) : 'C$ —';
+  $('r3').textContent = R ? '₡' + num(R.CRC / R.NIO, 2) : '₡ —';
+  $('r4').textContent = R ? 'C$' + num(1000 * R.NIO / R.CRC, 2) : 'C$ —';
+
+  const f = $('fnt');
+  f.textContent = '';
+  if (!R) return;
+  if (SRC[R.s].live) f.append('Fuente: Coinbase. Se revisa cada minuto mientras la app está abierta.');
+  else if (R.s === 1) {
+    const a = document.createElement('a');
+    a.href = 'https://www.exchangerate-api.com'; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'Rates By Exchange Rate API';
+    f.append('Fuente: ', a, R.pub ? ', tasa publicada ' + when(R.pub) + '.' : '.');
+  } else {
+    const d = dayTxt(R.day);
+    f.append('Fuente: Currency API' + (d ? ', tasa del ' + d : '') + '.');
+  }
+}
+
+// ---- traer la tasa ----
+async function getJSON(u) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 7000);
+  try {
+    const r = await fetch(u, { cache: 'no-store', signal: ctl.signal });
+    if (!r.ok) throw Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
+async function refresh() {
+  if (busy) return;
+  busy = true; show();
+  let got = null;
+  if (navigator.onLine !== false) {
+    for (let i = 0; i < SRC.length && !got; i++) {
+      try {
+        const r = SRC[i].p(await getJSON(SRC[i].u));
+        if (sane(r)) got = Object.assign(r, { s: i, at: Date.now() });
+      } catch (e) {}
+    }
+  }
+  busy = false; lastTry = Date.now();
+  if (got) { R = got; live = true; save(K_RATE, R); calc(); }
+  else live = false;
+  show();
+}
+
+// ---- eventos ----
+for (const c of C) {
+  const el = inp[c];
+  el.addEventListener('input', () => {
+    const clean = el.value.replace(/[^\d.,]/g, '').slice(0, 18);
+    if (clean !== el.value) el.value = clean;
+    last = c; calc(); save(K_AMT, { c, v: el.value });
+  });
+  el.addEventListener('focus', () => { if (last && last !== c && el.value) setTimeout(() => el.select(), 0); });
+  el.addEventListener('blur', () => {
+    if (last !== c) return;
+    const v = parse(el.value);
+    if (isFinite(v)) { el.value = v.toLocaleString('en-US', { maximumFractionDigits: 2 }); calc(); save(K_AMT, { c, v: el.value }); }
+  });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') el.blur(); });
+  el.closest('.card').addEventListener('click', e => { if (e.target !== el) el.focus(); });
+}
+$('clr').addEventListener('click', () => {
+  for (const c of C) inp[c].value = '';
+  last = null; save(K_AMT, null); calc(); inp.USD.focus();
+});
+$('upd').addEventListener('click', () => refresh());
+setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lastTry > 30000) refresh(); });
+addEventListener('online', () => refresh());
+addEventListener('offline', () => { live = false; show(); });
+
+// ---- arranque ----
+const saved = load(K_AMT);
+if (saved && C.includes(saved.c) && typeof saved.v === 'string') { inp[saved.c].value = saved.v; last = saved.c; }
+calc();
+refresh();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+}
+</script>
+</body>
+</html>

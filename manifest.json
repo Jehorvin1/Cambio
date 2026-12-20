@@ -1,0 +1,17 @@
+{
+  "name": "Cambio: dólar, colón y córdoba",
+  "short_name": "Cambio",
+  "description": "Convertí entre dólares, colones y córdobas con el tipo de cambio actualizado.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "es",
+  "background_color": "#0a2463",
+  "theme_color": "#0a2463",
+  "icons": [
+    { "src": "icon.png", "sizes": "192x192 512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
