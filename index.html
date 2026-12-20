@@ -101,12 +101,12 @@ footer a{color:var(--acc)}
   <h2>Tipo de cambio</h2>
   <div><small>1 dólar</small><b id="r1">₡ —</b></div>
   <div><small>1 dólar</small><b id="r2">C$ —</b></div>
-  <div><small>1 córdoba</small><b id="r3">₡ —</b></div>
+  <div><small>100 córdobas</small><b id="r3">₡ —</b></div>
   <div><small>1,000 colones</small><b id="r4">C$ —</b></div>
  </section>
  <footer>
   <p id="fnt"></p>
-  <p>Es la tasa de mercado. En bancos y casas de cambio la compra y la venta varían un poco.</p>
+  <p>Es la tasa de mercado, con el colón redondeado a número entero. En bancos y casas de cambio la compra y la venta varían un poco.</p>
  </footer>
 </main>
 
@@ -156,8 +156,10 @@ function parse(s) {
   return parseFloat((a || '0') + '.' + (b || '0'));
 }
 const num = (v, d) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-const fmt = (v, c) => num(v, c === 'CRC' && v >= 100 ? 0 : 2);
-const rate = c => c === 'USD' ? 1 : R[c];
+// El colón va siempre en número entero: el cambio (₡ por dólar) y los montos en colones
+const crc = () => Math.round(R.CRC);
+const rate = c => c === 'USD' ? 1 : c === 'CRC' ? crc() : R.NIO;
+const fmt = (v, c) => c === 'CRC' ? num(Math.round(v), 0) : num(v, 2);
 
 // Achica la letra cuando el número es largo, para que se vea completo
 const fit = el => { const n = el.value.length; el.style.fontSize = n > 13 ? '23px' : n > 10 ? '28px' : ''; };
@@ -187,10 +189,10 @@ function show() {
   $('stt').textContent = txt;
   $('upd').classList.toggle('spin', busy);
 
-  $('r1').textContent = R ? '₡' + num(R.CRC, 2) : '₡ —';
+  $('r1').textContent = R ? '₡' + num(crc(), 0) : '₡ —';
   $('r2').textContent = R ? 'C$' + num(R.NIO, 2) : 'C$ —';
-  $('r3').textContent = R ? '₡' + num(R.CRC / R.NIO, 2) : '₡ —';
-  $('r4').textContent = R ? 'C$' + num(1000 * R.NIO / R.CRC, 2) : 'C$ —';
+  $('r3').textContent = R ? '₡' + num(Math.round(100 * crc() / R.NIO), 0) : '₡ —';
+  $('r4').textContent = R ? 'C$' + num(1000 * R.NIO / crc(), 2) : 'C$ —';
 
   const f = $('fnt');
   f.textContent = '';
@@ -200,10 +202,10 @@ function show() {
     const a = document.createElement('a');
     a.href = 'https://www.exchangerate-api.com'; a.target = '_blank'; a.rel = 'noopener';
     a.textContent = 'Rates By Exchange Rate API';
-    f.append('Fuente: ', a, R.pub ? ', tasa publicada ' + when(R.pub) + '.' : '.');
+    f.append('Fuente: ', a, R.pub ? ' · tasa publicada ' + when(R.pub) : '');
   } else {
     const d = dayTxt(R.day);
-    f.append('Fuente: Currency API' + (d ? ', tasa del ' + d : '') + '.');
+    f.append('Fuente: Currency API' + (d ? ' · tasa del ' + d : ''));
   }
 }
 
@@ -247,7 +249,10 @@ for (const c of C) {
   el.addEventListener('blur', () => {
     if (last !== c) return;
     const v = parse(el.value);
-    if (isFinite(v)) { el.value = v.toLocaleString('en-US', { maximumFractionDigits: 2 }); calc(); save(K_AMT, { c, v: el.value }); }
+    if (isFinite(v)) {
+      el.value = c === 'CRC' ? num(Math.round(v), 0) : v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+      calc(); save(K_AMT, { c, v: el.value });
+    }
   });
   el.addEventListener('keydown', e => { if (e.key === 'Enter') el.blur(); });
   el.closest('.card').addEventListener('click', e => { if (e.target !== el) el.focus(); });
