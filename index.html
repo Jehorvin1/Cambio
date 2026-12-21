@@ -4,16 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cambio</title>
+<meta name="app-id" content="cambio">
 <meta name="description" content="Convertí entre dólares, colones y córdobas con el tipo de cambio actualizado.">
 <meta name="theme-color" content="#0a2463">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <style>
-:root{--blue:#0a2463;--bg:#eef0f4;--card:#fff;--ink:#0f1419;--mute:#5b6573;--acc:#1d5bd8;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0e13;--card:#161b23;--ink:#eef2f7;--mute:#9aa6b6;--acc:#7aa5ff;color-scheme:dark}}
+:root{--blue:#0a2463;--bg:#eef0f4;--card:#fff;--ink:#0f1419;--mute:#5b6573;--acc:#1d5bd8;--on:#fff;--bad:#b42318;--line:#c9d0da;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0e13;--card:#161b23;--ink:#eef2f7;--mute:#9aa6b6;--acc:#7aa5ff;--on:#0b0e13;--bad:#ffa198;--line:#33404f;color-scheme:dark}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -90,23 +92,43 @@ main.wrap{margin-top:-30px;padding-bottom:28px}
 <style>
 .rates{margin-top:6px;background:var(--card);border-radius:18px;padding:14px 16px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
 .rates h2{grid-column:1/-1;margin:0;font-size:15px;font-weight:650;color:var(--mute)}
-.rates div{display:flex;flex-direction:column}
+.rt{display:flex;flex-direction:column;align-items:flex-start}
 .rates small{font-size:13px;color:var(--mute)}
 .rates b{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.tag{font-style:normal;font-size:12px;font-weight:700;color:var(--on);background:var(--acc);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.ed{display:flex;align-items:center;gap:2px;width:100%;border-bottom:2px dashed var(--line);font-size:21px;font-weight:700;cursor:text}
+.ed:focus-within{border-bottom-style:solid;border-bottom-color:var(--acc)}
+.ed input{flex:1;width:100%;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-variant-numeric:tabular-nums;padding:2px 0}
+.ed svg{width:15px;height:15px;flex:none;color:var(--mute)}
+.mine .ed input,.mine .ed span{color:var(--acc)}
+.ref{display:flex;flex-direction:column;align-items:flex-start;margin-top:4px}
+.ref button{border:0;background:none;padding:4px 0;min-height:36px;color:var(--acc);font:inherit;font-weight:650}
+.warn{color:var(--bad);font-weight:650}
+.hint{grid-column:1/-1;margin:0;font-size:13px;color:var(--mute)}
 footer{margin-top:16px;font-size:13px;color:var(--mute)}
 footer p{margin:0 0 6px}
 footer a{color:var(--acc)}
 </style>
  <section class="rates" aria-label="Tipo de cambio">
   <h2>Tipo de cambio</h2>
-  <div><small>1 dólar</small><b id="r1">₡ —</b></div>
-  <div><small>1 dólar</small><b id="r2">C$ —</b></div>
-  <div><small>100 córdobas</small><b id="r3">₡ —</b></div>
-  <div><small>1,000 colones</small><b id="r4">C$ —</b></div>
+  <div class="rt">
+   <small>1 dólar <i class="tag" id="tCRC" hidden>tu cambio</i></small>
+   <label class="ed"><span>₡</span><input id="mCRC" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" enterkeyhint="done" maxlength="10" placeholder="—" aria-label="A cuánto se cobra el dólar en colones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></label>
+   <small class="ref" id="fCRC" hidden><span id="iCRC"></span><span class="warn" id="wCRC" hidden>Revisalo: está muy lejos del de internet</span><button type="button" data-c="CRC">Usar el de internet</button></small>
+  </div>
+  <div class="rt">
+   <small>1 dólar <i class="tag" id="tNIO" hidden>tu cambio</i></small>
+   <label class="ed"><span>C$</span><input id="mNIO" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" enterkeyhint="done" maxlength="10" placeholder="—" aria-label="A cuánto se cobra el dólar en córdobas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></label>
+   <small class="ref" id="fNIO" hidden><span id="iNIO"></span><span class="warn" id="wNIO" hidden>Revisalo: está muy lejos del de internet</span><button type="button" data-c="NIO">Usar el de internet</button></small>
+  </div>
+  <div class="rt"><small>100 córdobas</small><b id="r3">₡ —</b></div>
+  <div class="rt"><small>1,000 colones</small><b id="r4">C$ —</b></div>
+  <p class="hint">Tocá el cambio del dólar para poner a cuánto lo cobrás.</p>
  </section>
  <footer>
   <p id="fnt"></p>
-  <p>Es la tasa de mercado, con el colón redondeado a número entero. En bancos y casas de cambio la compra y la venta varían un poco.</p>
+  <p>La tasa de internet es la de mercado; en bancos y casas de cambio la compra y la venta varían un poco. El colón va siempre en número entero.</p>
+  <p>Versión 4 · 21 dic 2026</p>
  </footer>
 </main>
 
@@ -117,7 +139,7 @@ const $ = id => document.getElementById(id);
 const inp = {};
 for (const c of C) inp[c] = $(c);
 
-const K_RATE = 'cambio.tasa.v1', K_AMT = 'cambio.monto.v1';
+const K_RATE = 'cambio.tasa.v1', K_AMT = 'cambio.monto.v1', K_MINE = 'cambio.mio.v1';
 const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const save = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
@@ -138,6 +160,12 @@ let R = load(K_RATE);
 if (!(sane(R) && SRC[R.s] && R.at > 0)) R = null;
 let live = false, busy = false, last = null, lastTry = 0;
 
+// Tu cambio: a cuánto cobrás el dólar (en colones y/o en córdobas). Si no hay, se usa el de internet.
+let M = load(K_MINE);
+if (!M || typeof M !== 'object') M = {};
+for (const c of ['CRC', 'NIO']) if (!(M[c] > 0 && isFinite(M[c]))) delete M[c];
+const saveMine = () => save(K_MINE, Object.keys(M).length ? M : null);
+
 // ---- números ----
 function parse(s) {
   s = String(s).replace(/[^\d.,]/g, '');
@@ -155,10 +183,22 @@ function parse(s) {
   const b = k < 0 ? '' : s.slice(k + 1).replace(/[.,]/g, '');
   return parseFloat((a || '0') + '.' + (b || '0'));
 }
+// El cambio del dólar se lee distinto a un monto: "36.624" o "36,624" es 36 con decimales, no 36 mil.
+// Solo el colón puede llegar a mil ("1,050"), y va siempre en número entero.
+function parseRate(s, c) {
+  const m = /^(\d+)[.,](\d+)$/.exec(String(s).replace(/[^\d.,]/g, ''));
+  const v = !m ? parse(s) : c === 'CRC' && /^[1-9]$/.test(m[1]) && m[2].length === 3 ? +(m[1] + m[2]) : +(m[1] + '.' + m[2]);
+  return c === 'CRC' ? Math.round(v) : v;
+}
 const num = (v, d) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-// El colón va siempre en número entero: el cambio (₡ por dólar) y los montos en colones
-const crc = () => Math.round(R.CRC);
-const rate = c => c === 'USD' ? 1 : c === 'CRC' ? crc() : R.NIO;
+// Cambio que se usa: el tuyo si lo pusiste, si no el de internet.
+// El colón va siempre en número entero: el cambio (₡ por dólar) y los montos en colones.
+const rate = c => {
+  if (c === 'USD') return 1;
+  const v = M[c] != null ? M[c] : R ? R[c] : null;
+  return v == null ? null : c === 'CRC' ? Math.round(v) : v;
+};
+const rateTxt = (c, v, own) => c === 'CRC' ? num(Math.round(v), 0) : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: own ? 4 : 2 });
 const fmt = (v, c) => c === 'CRC' ? num(Math.round(v), 0) : num(v, 2);
 
 // Achica la letra cuando el número es largo, para que se vea completo
@@ -166,10 +206,27 @@ const fit = el => { const n = el.value.length; el.style.fontSize = n > 13 ? '23p
 
 function calc() {
   if (last) {
-    const v = parse(inp[last].value);
-    for (const c of C) if (c !== last) inp[c].value = (R && isFinite(v)) ? fmt(v / rate(last) * rate(c), c) : '';
+    const v = parse(inp[last].value), a = rate(last);
+    for (const c of C) if (c !== last) { const b = rate(c); inp[c].value = (isFinite(v) && a && b) ? fmt(v / a * b, c) : ''; }
   }
   for (const c of C) fit(inp[c]);
+}
+
+// Recuadro del tipo de cambio
+function paintRates() {
+  for (const c of ['CRC', 'NIO']) {
+    const el = $('m' + c), mine = M[c] != null, r = rate(c);
+    const typing = document.activeElement === el;
+    if (!typing) el.value = r == null ? '' : rateTxt(c, r, mine);
+    $('w' + c).hidden = typing || !mine || !R || Math.abs(r / R[c] - 1) <= 0.3;
+    el.closest('.rt').classList.toggle('mine', mine);
+    $('t' + c).hidden = !mine;
+    $('f' + c).hidden = !mine;
+    $('i' + c).textContent = 'Internet: ' + (R ? (c === 'CRC' ? '₡' : 'C$') + rateTxt(c, R[c]) : 'sin tasa');
+  }
+  const a = rate('CRC'), b = rate('NIO');
+  $('r3').textContent = a && b ? '₡' + num(Math.round(100 * a / b), 0) : '₡ —';
+  $('r4').textContent = a && b ? 'C$' + num(1000 * b / a, 2) : 'C$ —';
 }
 
 // ---- fechas ----
@@ -181,18 +238,22 @@ const dayTxt = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); return m ? 
 // ---- pantalla ----
 function show() {
   let cls, txt;
-  if (!R) { cls = busy ? 'wait' : 'err'; txt = busy ? 'Buscando la tasa…' : 'Sin internet. Conectate para traer la tasa.'; }
-  else if (live) { const lv = SRC[R.s].live; cls = lv ? 'live' : 'day'; txt = (lv ? 'En vivo · actualizado ' : 'Tasa del día · revisada ') + tf.format(new Date(R.at)); }
+  const own = Object.keys(M).length;   // 0, 1 o 2 cambios puestos por vos
+  if (!R) {
+    cls = busy ? 'wait' : own === 2 ? 'off' : 'err';
+    txt = busy ? 'Buscando la tasa…' : own === 2 ? 'Sin internet · usando tu cambio' : 'Sin internet. Conectate para traer la tasa.';
+  }
+  else if (live) {
+    const lv = SRC[R.s].live; cls = lv ? 'live' : 'day';
+    txt = (own ? 'Usando tu cambio · internet ' : lv ? 'En vivo · actualizado ' : 'Tasa del día · revisada ') + tf.format(new Date(R.at));
+  }
   else if (busy) { cls = 'wait'; txt = 'Tasa guardada de ' + when(R.at) + ' · actualizando…'; }
-  else { cls = 'off'; txt = 'Sin conexión · usando la tasa de ' + when(R.at); }
+  else { cls = 'off'; txt = 'Sin conexión · ' + (own === 2 ? 'usando tu cambio' : (own ? 'tu cambio y la tasa de ' : 'usando la tasa de ') + when(R.at)); }
   $('st').className = 'st ' + cls;
   $('stt').textContent = txt;
   $('upd').classList.toggle('spin', busy);
 
-  $('r1').textContent = R ? '₡' + num(crc(), 0) : '₡ —';
-  $('r2').textContent = R ? 'C$' + num(R.NIO, 2) : 'C$ —';
-  $('r3').textContent = R ? '₡' + num(Math.round(100 * crc() / R.NIO), 0) : '₡ —';
-  $('r4').textContent = R ? 'C$' + num(1000 * R.NIO / crc(), 2) : 'C$ —';
+  paintRates();
 
   const f = $('fnt');
   f.textContent = '';
@@ -257,6 +318,23 @@ for (const c of C) {
   el.addEventListener('keydown', e => { if (e.key === 'Enter') el.blur(); });
   el.closest('.card').addEventListener('click', e => { if (e.target !== el) el.focus(); });
 }
+for (const c of ['CRC', 'NIO']) {
+  const el = $('m' + c);
+  el.addEventListener('focus', () => setTimeout(() => el.select(), 0));
+  el.addEventListener('input', () => {
+    const clean = el.value.replace(/[^\d.,]/g, '').slice(0, 10);
+    if (clean !== el.value) el.value = clean;
+    const v = parseRate(el.value, c);
+    if (isFinite(v) && v > 0) M[c] = v; else delete M[c];
+    saveMine(); calc(); show();
+  });
+  el.addEventListener('blur', () => show());
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') el.blur(); });
+}
+document.querySelectorAll('.ref button').forEach(b => b.addEventListener('click', () => {
+  $('m' + b.dataset.c).blur();
+  delete M[b.dataset.c]; saveMine(); calc(); show();
+}));
 $('clr').addEventListener('click', () => {
   for (const c of C) inp[c].value = '';
   last = null; save(K_AMT, null); calc(); inp.USD.focus();
@@ -272,7 +350,22 @@ const saved = load(K_AMT);
 if (saved && C.includes(saved.c) && typeof saved.v === 'string') { inp[saved.c].value = saved.v; last = saved.c; }
 calc();
 refresh();
+
+// ---- actualizarse sola ----
+// Cuando subís una versión nueva, el sw.js avisa y la app se recarga (nunca mientras estás escribiendo).
+let fresh = false;
+function reloadIfFresh() {
+  if (!fresh || (document.activeElement && document.activeElement.tagName === 'INPUT')) return;
+  try {
+    if (Date.now() - (+sessionStorage.getItem('cambio.recarga') || 0) < 60000) return;
+    sessionStorage.setItem('cambio.recarga', Date.now());
+  } catch (e) { return; }
+  location.reload();
+}
+document.addEventListener('focusout', () => setTimeout(reloadIfFresh, 300));
+document.addEventListener('visibilitychange', reloadIfFresh);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'version-nueva') { fresh = true; reloadIfFresh(); } });
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 }
