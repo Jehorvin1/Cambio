@@ -841,11 +841,15 @@ function usaPegado(t) {
   return true;
 }
 async function pegar() {
-  let t = null;
-  try { t = await navigator.clipboard.readText(); } catch (e) {}
-  if (t && usaPegado(t)) return;
-  $('pgN').textContent = t ? 'En lo que copiaste no encontré un precio. Podés corregirlo aquí.' : 'Buscamos el precio y la moneda. Sirve con textos como «son 25 mil colones» o «$40».';
-  $('pgT').value = t ? t.slice(0, 600) : ''; abre('dPegar');
+  const cb = navigator.clipboard, lee = cb && cb.readText ? cb.readText().catch(() => null) : Promise.resolve(null);
+  const hoja = t => {
+    $('pgN').textContent = t ? 'En lo que copiaste no encontré un precio. Podés corregirlo aquí.' : 'Buscamos el precio y la moneda. Sirve con textos como «son 25 mil colones» o «$40».';
+    $('pgT').value = t ? t.slice(0, 600) : ''; abre('dPegar');
+  };
+  // Si el teléfono tarda en contestar (el permiso sin responder), sale la hoja para pegarlo a mano
+  const t = await Promise.race([lee, new Promise(r => setTimeout(r, 2500))]);
+  if (t === undefined) { hoja(null); lee.then(x => { if (x && $('dPegar').open && !$('pgT').value && usaPegado(x)) $('dPegar').close(); }); return; }
+  if (!(t && usaPegado(t))) hoja(t);
 }
 
 // ---- enviar ----
@@ -911,7 +915,7 @@ function pintaVuelto() {
   h.dataset.c = r.dar; ponRos('ros2', r.dar);
   let t = 'Vuelto', n = 0, des = '', quieta = true;
   if (r.falta) { t = 'Falta el cambio'; des = 'Conectate para traerlo o poné el tuyo en Tasa.'; }
-  else if (!(r.p > 0)) { des = 'Escribí cuánto cobrás y con cuánto te pagan, aunque sea en monedas mezcladas.'; }
+  else if (!(r.p > 0)) { des = 'Escribí cuánto cobrás y con cuánto te pagan.'; }
   else if (!r.hay) { t = 'Te tienen que dar'; n = pasa(r.p, V.c, r.dar); des = 'Al poner con cuánto te pagan sale el vuelto.'; }
   else if (r.d === 0) { t = 'Pago exacto'; des = 'No hay que dar vuelto.'; quieta = false; }
   else if (r.d < 0) { t = 'Todavía faltan'; n = -r.d; const o = C.filter(c => c !== r.dar).map(c => plata(pasa(n, r.dar, c) || 0, c)); des = 'O sea ' + o.join(' o ') + '.'; }
