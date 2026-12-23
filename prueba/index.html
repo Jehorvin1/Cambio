@@ -782,7 +782,10 @@ function pintaConv() {
       const w = red(red(y, c) - red(z, c), c);
       if (w && (M[c] != null || M[S.c] != null)) p.push({ c, w });
     }
-    if (p.length) { d.textContent = 'Con tu cambio ' + p.slice(0, 2).map((q, i) => (i ? ' y ' : 'son ') + corto(Math.abs(q.w), q.c) + (q.w > 0 ? ' más' : ' menos')).join('') + ' que con el de internet.'; d.hidden = false; }
+    const [x, y] = p;
+    // Con dos monedas en la misma dirección se dice corto, para que quepa en un renglón
+    if (y && x.w > 0 === y.w > 0) { d.textContent = 'Son ' + corto(Math.abs(x.w), x.c) + ' y ' + corto(Math.abs(y.w), y.c) + (x.w > 0 ? ' más' : ' menos') + ' que con el de internet.'; d.hidden = false; }
+    else if (p.length) { d.textContent = 'Con tu cambio ' + p.slice(0, 2).map((q, i) => (i ? ' y ' : 'son ') + corto(Math.abs(q.w), q.c) + (q.w > 0 ? ' más' : ' menos')).join('') + ' que con el de internet.'; d.hidden = false; }
   }
 }
 function cambiaA(c) {
