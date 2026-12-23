@@ -125,6 +125,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .cv{display:flex;white-space:nowrap;overflow:hidden}
 .cv .num{font-size:21px;line-height:1.25}
 .campo.grande .cv .num{font-size:29px}
+.campo.ancho{width:100%}
 .campo.act{box-shadow:inset 0 0 0 2px var(--tinta)}
 .campo .num.fresca u{background:linear-gradient(var(--op) 0 0) 50% 52%/100% 86% no-repeat}
 .campo .num.cero{opacity:.45}
@@ -197,8 +198,8 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .sep b{font-size:20px}
 .warn{color:var(--mal);font-size:13.5px;font-weight:650;padding-top:4px}
 .gfrase{font-size:15px;line-height:1.4;min-height:42px}
-.graf{margin:4px 0 10px;touch-action:pan-y;height:168px}
-.graf svg{width:100%;height:168px;display:block;overflow:visible}
+.graf{margin:4px 0 10px;touch-action:pan-y;height:176px}
+.graf svg{width:100%;height:176px;display:block;overflow:visible}
 .graf text{fill:var(--gris);stroke:var(--papel);stroke-width:4px;paint-order:stroke;font-size:12px}
 .graf .vacio{height:100%;display:grid;place-items:center;text-align:center;color:var(--gris);font-size:14.5px;padding:0 20px}
 .irc{display:flex;align-items:center;gap:14px}
@@ -358,7 +359,7 @@ textarea,.txt input{width:100%;border:0;border-radius:14px;background:var(--pape
      <button type="button" class="campo" data-campo="v.NIO"><small><i class="band ni"></i>Córdobas</small><span class="cv"><span class="num"></span></span></button>
     </div>
    </div>
-   <div class="hoja vres" id="vHoja" data-c="CRC">
+   <div class="hoja vres quieta" id="vHoja" data-c="CRC">
     <svg class="roseta" viewBox="-100 -100 200 200" aria-hidden="true"><path id="ros2"/></svg>
     <div class="hn"><b id="vTit">Vuelto</b><div class="seg claro" id="vDar" role="group" aria-label="Dar el vuelto en"></div></div>
     <div class="hv" id="vCaja"><span class="num" id="vNum"></span></div>
@@ -370,7 +371,7 @@ textarea,.txt input{width:100%;border:0;border-radius:14px;background:var(--pape
   <section class="vista fija" id="v-billetes" aria-label="Contar billetes" hidden>
    <div class="seg ancho" id="bCur" role="group" aria-label="Moneda que contás"></div>
    <div class="lista" id="bLista" tabindex="-1"></div>
-   <div class="hoja bres" id="bHoja" data-c="CRC">
+   <div class="hoja bres quieta" id="bHoja" data-c="CRC">
     <svg class="roseta" viewBox="-100 -100 200 200" aria-hidden="true"><path id="ros3"/></svg>
     <div class="hn"><b id="bTit">En colones</b><span class="hcuenta"><span id="bPzas"></span></span></div>
     <div class="hv" id="bCaja"><span class="num" id="bNum"></span></div>
@@ -428,7 +429,7 @@ textarea,.txt input{width:100%;border:0;border-radius:14px;background:var(--pape
 
    <div class="tarj">
     <div class="th"><h2>Avisame cuando llegue a</h2><button type="button" class="lig" id="avQ" hidden>Quitar</button></div>
-    <button type="button" class="campo grande" data-campo="a.n" aria-label="A cuánto querés que llegue el dólar"><span class="cv"><span class="num"></span></span></button>
+    <button type="button" class="campo grande ancho" data-campo="a.n" aria-label="A cuánto querés que llegue el dólar"><span class="cv"><span class="num"></span></span></button>
     <p class="nota" id="avT"></p>
    </div>
 
@@ -497,7 +498,7 @@ textarea,.txt input{width:100%;border:0;border-radius:14px;background:var(--pape
  <canvas id="ctC" width="1080" height="1350" role="img" aria-label="Vista previa del cartel"></canvas>
  <label class="txt"><span>Nombre del negocio</span><input id="ctN" type="text" maxlength="40" autocomplete="off" placeholder="Opcional"></label>
  <div class="seg ancho" id="ctM" role="group" aria-label="Monedas del cartel"></div>
- <div class="dosb"><button type="button" class="sec" id="ctBajar"><svg><use href="#i-bajar"/></svg>Guardar imagen</button><button type="button" class="pri" id="ctComp"><svg><use href="#i-enviar"/></svg>Enviar</button></div>
+ <div class="dosb"><button type="button" class="sec" id="ctBajar"><svg><use href="#i-bajar"/></svg>Guardar</button><button type="button" class="pri" id="ctComp"><svg><use href="#i-enviar"/></svg>Enviar</button></div>
 </dialog>
 
 <div id="toast" popover="manual" role="status"><span id="toT"></span><button type="button" id="toB" hidden></button></div>
@@ -730,8 +731,12 @@ function pintaFoco() {
   $$('.bn .q').forEach(b => b.classList.toggle('act', foco === 'b.' + b.dataset.q));
   if (vista === 'convertir') pintaConv();
   const f = campo(foco); if (f && f.t) $('tfT').textContent = f.t;
-  // Las teclas que ahí no sirven se apagan: un conteo de billetes no necesita ÷ ni punto
-  if (f) $$('[data-k]').forEach(b => { const k = b.dataset.k; b.disabled = !!f.simple && (/^[-+*\/=]$/.test(k) || (k === '%' && !f.pct) || (k === '.' && f.c === 'CRC')); });
+  apagaTec();
+}
+// Las teclas que ahí no sirven se apagan: un conteo de billetes no necesita ÷ ni punto
+function apagaTec() {
+  const f = campo(foco) || {};
+  $$('[data-k]').forEach(b => { const k = b.dataset.k; b.disabled = !!f.simple && (/^[-+*\/=]$/.test(k) || (k === '%' && !f.pct) || (k === '.' && f.c === 'CRC')); });
 }
 
 // ================= Convertir =================
@@ -1040,7 +1045,7 @@ function pintaGraf(sel) {
   if (P.length < 3) {
     fr.textContent = ''; G0.innerHTML = '<div class="vacio">' + (trayendo ? 'Trayendo los días anteriores…' : navigator.onLine === false || falloH ? 'No se pudo traer la historia. Con internet sale aquí cómo se ha movido el dólar.' : 'Trayendo los días anteriores…') + '</div>'; return;
   }
-  const w = G0.clientWidth || 328, h = 168, t = 20, b = 22, x0 = P[0][0], x1 = P[P.length - 1][0], ys = P.map(p => p[1]);
+  const w = G0.clientWidth || 328, h = 176, t = 20, b = 30, x0 = P[0][0], x1 = P[P.length - 1][0], ys = P.map(p => p[1]);
   let lo = Math.min(...ys), hi = Math.max(...ys); const mio = M[g.c]; const cerca = mio && mio > lo - (hi - lo) * 1.5 - lo * .01 && mio < hi + (hi - lo) * 1.5 + hi * .01;
   const lo0 = lo, hi0 = hi; if (cerca) { lo = Math.min(lo, mio); hi = Math.max(hi, mio); }
   const pad = Math.max((hi - lo) * .08, hi * .002); lo -= pad; hi += pad;
@@ -1050,9 +1055,18 @@ function pintaGraf(sel) {
   const anc = x => x < 50 ? 'start' : x > w - 50 ? 'end' : 'middle';
   let s = '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Gráfica del dólar en ' + NOM[g.c].toLowerCase() + '"><defs><linearGradient id="deg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".2"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>' +
     '<path d="' + ln + 'L' + X(x1).toFixed(1) + ' ' + (h - b) + 'L' + X(x0).toFixed(1) + ' ' + (h - b) + 'Z" fill="url(#deg)" stroke="none"/>';
-  if (cerca) s += '<path d="M5 ' + Y(mio).toFixed(1) + 'H' + (w - 5) + '" stroke="var(--tinta)" stroke-width="1.2" stroke-dasharray="3 5"/><text x="' + (X(P[iM][0]) < w / 2 ? (w - 5) + '" text-anchor="end' : 5) + '" y="' + (Y(mio) - 6).toFixed(1) + '" style="fill:var(--tinta)">tu cambio ' + rateTxt(g.c, mio, 1) + '</text>';
+  if (cerca) s += '<path d="M5 ' + Y(mio).toFixed(1) + 'H' + (w - 5) + '" stroke="var(--tinta)" stroke-width="1.2" stroke-dasharray="3 5"/>';
   s += '<path d="' + ln + '" stroke="' + col + '" stroke-width="2.2"/>';
   if (sel == null && fm(hi0) !== fm(lo0)) s += [[iM, hi0, -8], [im, lo0, 16]].map(([i, v, dy]) => '<text x="' + X(P[i][0]).toFixed(1) + '" y="' + (Y(v) + dy).toFixed(1) + '" text-anchor="' + anc(X(P[i][0])) + '">' + fm(v) + '</text>').join('');
+  if (cerca) {
+    // El letrero de tu cambio va donde menos tape la línea y los otros números
+    const tx = 'tu cambio ' + rateTxt(g.c, mio, 1), W = tx.length * 6.6, m = Y(mio), q = [];
+    for (let i = 1; i < P.length; i++) for (let j = 0; j < 6; j++) { const f = j / 6; q.push([X(P[i - 1][0] + (P[i][0] - P[i - 1][0]) * f), Y(P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f)]); }
+    const mal = c => { const a = c[0] ? w - 5 - W : 5, y = c[1] ? m + 5 : m - 17, den = (x, v, dx, dy) => x > a - dx && x < a + W + dx && v > y - dy && v < y + 13 + dy;
+      return q.filter(p => den(p[0], p[1], 3, 3)).length + (sel == null ? (den(X(P[iM][0]), Y(hi0) - 12, 24, 8) + den(X(P[im][0]), Y(lo0) + 12, 24, 8)) * 8 : 0) + (y < 0 || y + 13 > h - b ? 30 : 0); };
+    const c = [[1, 0], [0, 0], [1, 1], [0, 1]].map(c => [mal(c), c]).reduce((a, z) => z[0] < a[0] ? z : a)[1];
+    s += '<text x="' + (c[0] ? (w - 5) + '" text-anchor="end' : 5) + '" y="' + (m + (c[1] ? 16 : -6)).toFixed(1) + '" style="fill:var(--tinta)">' + tx + '</text>';
+  }
   const px = X(P[k][0]), py = Y(P[k][1]);
   if (sel != null) s += '<path d="M' + px.toFixed(1) + ' ' + t + 'V' + (h - b) + '" stroke="var(--gris)" stroke-width="1"/>';
   s += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.5" fill="' + col + '" stroke="var(--papel)" stroke-width="2"/>';
@@ -1166,10 +1180,12 @@ async function pintaCartel() {
   if (cs.length > 1) { t(rateTxt('CRC', rate('CRC')), W / 2, 495, 250, 700); t(rateTxt('NIO', rate('NIO'), M.NIO != null), W / 2, 670, 140, 600); }
   else if (cs.length) t(rateTxt(cs[0], rate(cs[0]), M[cs[0]] != null), W / 2, 590, 290, 700);
   const y0 = 770, al = 72; x.fillStyle = '#fff'; x.beginPath(); x.roundRect ? x.roundRect(90, y0 - 30, W - 180, al * 6 + 40, 28) : x.rect(90, y0 - 30, W - 180, al * 6 + 40); x.fill();
+  // La tabla sale del número que se lee arriba, para que al multiplicar dé igual
+  const vis = c => c === 'NIO' && M[c] != null ? rate(c) : red(rate(c), c);
   [1, 5, 10, 20, 50, 100].forEach((d, i) => {
     const y = y0 + 32 + i * al; x.fillStyle = '#15201c'; t('$' + d, 140, y, 44, 700, 'left');
-    if (cs.length > 1) { t(corto(d * rate('CRC'), 'CRC'), 650, y, 44, 600, 'right'); t(plata(d * rate('NIO'), 'NIO'), 940, y, 44, 600, 'right', 260); }
-    else if (cs.length) t(plata(d * rate(cs[0]), cs[0]), 940, y, 44, 600, 'right');
+    if (cs.length > 1) { t(corto(d * vis('CRC'), 'CRC'), 650, y, 44, 600, 'right'); t(plata(d * vis('NIO'), 'NIO'), 940, y, 44, 600, 'right', 260); }
+    else if (cs.length) t(plata(d * vis(cs[0]), cs[0]), 940, y, 44, 600, 'right');
     if (i) { x.fillStyle = 'rgba(21,32,28,.14)'; x.fillRect(130, y - 56, W - 260, 2); }
   });
   x.fillStyle = 'rgba(255,255,255,.9)'; t(fLargo.format(new Date()), W / 2, 1282, 36, 500);
@@ -1244,7 +1260,7 @@ function pintaEstado() {
   $('st').className = 'st ' + cls; $('stt').textContent = txt; $('st').setAttribute('aria-label', txt + '. Tocá para actualizar');
 }
 function pinta() {
-  pintaEstado(); pintaAviso(); pintaGuardN();
+  pintaEstado(); pintaAviso(); pintaGuardN(); apagaTec();
   if (vista === 'convertir') pintaConv();
   if (vista === 'vuelto') pintaVuelto();
   if (vista === 'billetes') pintaBill();
