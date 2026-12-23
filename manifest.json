@@ -8,10 +8,18 @@
   "display": "standalone",
   "orientation": "portrait",
   "lang": "es",
-  "background_color": "#0a2463",
-  "theme_color": "#0a2463",
+  "categories": ["finance", "utilities"],
+  "background_color": "#f1f3f2",
+  "theme_color": "#f1f3f2",
   "icons": [
-    { "src": "icon.png", "sizes": "192x192 512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ]
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icono-borde-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Calcular el vuelto", "short_name": "Vuelto", "url": "./?ir=vuelto", "icons": [{ "src": "icono-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Contar billetes", "short_name": "Billetes", "url": "./?ir=billetes", "icons": [{ "src": "icono-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Comparar lugares", "short_name": "Comparar", "url": "./?ir=comparar", "icons": [{ "src": "icono-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ],
+  "share_target": { "action": "./", "method": "GET", "params": { "title": "titulo", "text": "texto", "url": "url" } }
 }

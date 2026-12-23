@@ -2,7 +2,7 @@
    La tasa de cambio NO pasa por aquí: siempre se pide a internet. */
 const APP = 'cambio-app';
 const RAIZ = new URL('./', self.location).href;
-const EXTRAS = ['manifest.json', 'icon.png'];
+const EXTRAS = ['manifest.json', 'icono-192.png', 'icono-512.png', 'icono-borde-512.png'];
 
 // Pide la página y confirma que de verdad es esta app (no otra subida por error, ni el aviso de una red wifi)
 async function pedir() {
@@ -29,6 +29,7 @@ const avisar = async () => (await ventanas()).forEach(w => w.postMessage('versio
 self.addEventListener('install', ev => ev.waitUntil((async () => {
   const c = await caches.open(APP);
   const cambio = await guardar(c, await pedir());
+  await extras(c);
   await self.skipWaiting();
   if (cambio) await avisar();
 })()));
